@@ -1,14 +1,13 @@
-from decimal import Decimal
-
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class ProductResponse(BaseModel):
     id: int
     name: str
     description: str
-    price: Decimal
+    price: float
     stock: int
     image: str
 
-    model_config = ConfigDict(from_attributes=True)
+    class Config:
+        from_attributes = True
