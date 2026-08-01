@@ -1,11 +1,42 @@
-from app.crud import get_products
 from app.database import get_db
-from app.schemas import Product, ProductCreate
-from fastapi import APIRouter, Depends
+from app.models.product import Product as ProductModel
+from app.schemas.product import Product, ProductCreate
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-router = APIRouter()
+router = APIRouter(
+    prefix="/products",
+    tags=["Products"]
+)
 
-@router.get("/products", response_model=list[Product])
-def read_products(db: Session = Depends(get_db)):
-    return get_products(db)
+
+@router.get("/", response_model=list[Product])
+def get_products(db: Session = Depends(get_db)):
+    return db.query(ProductModel).all()
+
+
+@router.get("/{product_id}", response_model=Product)
+def get_product(product_id: int, db: Session = Depends(get_db)):
+    product = (
+        db.query(ProductModel)
+        .filter(ProductModel.id == product_id)
+        .first()
+    )
+
+    if product is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+
+    return product
+
+@router.post("/", response_model=Product)
+def create_product(product: ProductCreate, db: Session = Depends(get_db)):
+    db_product = ProductModel(**product.model_dump())
+
+    db.add(db_product)
+    db.commit()
+    db.refresh(db_product)
+
+    return db_product
