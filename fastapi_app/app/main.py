@@ -1,6 +1,7 @@
 from app.database import Base, engine
 from app.models.cart import CartItem
 from app.models.product import Product
+from app.routers.auth import router as auth_router
 from app.routers.cart import router as cart_router
 from app.routers.products import router as product_router
 from fastapi import FastAPI
@@ -15,6 +16,7 @@ app = FastAPI(
 
 app.include_router(product_router)
 app.include_router(cart_router)
+app.include_router(auth_router)
 
 
 @app.get("/")
