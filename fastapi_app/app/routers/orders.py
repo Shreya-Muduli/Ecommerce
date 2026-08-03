@@ -20,6 +20,7 @@ def get_db():
     finally:
         db.close()
 
+
 @router.post("/checkout")
 def checkout(
     db: Session = Depends(get_db),
@@ -37,42 +38,69 @@ def checkout(
             detail="Cart is empty"
         )
 
-    total = 0
-
+    # Check stock before creating the order
     for item in cart_items:
-        total += item.product.price * item.quantity
+        if item.product.stock < item.quantity:
+            raise HTTPException(
+                status_code=400,
+                detail=f"{item.product.name} is out of stock"
+            )
 
-    order = Order(
-        user_id=current_user.id,
-        total_price=total,
-        status="Pending"
+    total = sum(
+        item.product.price * item.quantity
+        for item in cart_items
     )
 
-    db.add(order)
-    db.commit()
-    db.refresh(order)
-
-    for item in cart_items:
-        order_item = OrderItem(
-            order_id=order.id,
-            product_id=item.product_id,
-            quantity=item.quantity,
-            price=item.product.price
+    try:
+        # Create order
+        order = Order(
+            user_id=current_user.id,
+            total_price=total,
+            status="Pending"
         )
 
-        db.add(order_item)
+        db.add(order)
+        db.flush()
 
-    db.commit()
+        # Create order items and reduce stock
+        for item in cart_items:
+            order_item = OrderItem(
+                order_id=order.id,
+                product_id=item.product_id,
+                quantity=item.quantity,
+                price=item.product.price
+            )
 
-    for item in cart_items:
-        db.delete(item)
+            db.add(order_item)
 
-    db.commit()
+            # Reduce stock
+            item.product.stock -= item.quantity
+
+        # Clear cart
+        for item in cart_items:
+            db.delete(item)
+
+        db.commit()
+        db.refresh(order)
+
+    except Exception:
+        db.rollback()
+        raise
 
     return {
-        "message": "Order placed successfully",
-        "order_id": order.id
+        "order_id": order.id,
+        "status": order.status,
+        "total_price": order.total_price,
+        "items": [
+            {
+                "product": item.product.name,
+                "quantity": item.quantity,
+                "price": item.price
+            }
+            for item in order.items
+        ]
     }
+
 
 @router.get("/")
 def get_orders(
@@ -85,7 +113,26 @@ def get_orders(
         .all()
     )
 
-    return orders
+    result = []
+
+    for order in orders:
+        result.append({
+            "id": order.id,
+            "status": order.status,
+            "total_price": order.total_price,
+            "created_at": order.created_at,
+            "items": [
+                {
+                    "product": item.product.name,
+                    "quantity": item.quantity,
+                    "price": item.price
+                }
+                for item in order.items
+            ]
+        })
+
+    return result
+
 
 @router.get("/{order_id}")
 def get_order(
@@ -108,4 +155,65 @@ def get_order(
             detail="Order not found"
         )
 
-    return order
+    return {
+        "id": order.id,
+        "status": order.status,
+        "total_price": order.total_price,
+        "created_at": order.created_at,
+        "items": [
+            {
+                "product": item.product.name,
+                "quantity": item.quantity,
+                "price": item.price
+            }
+            for item in order.items
+        ]
+    }
+
+
+@router.put("/{order_id}/cancel")
+def cancel_order(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    order = (
+        db.query(Order)
+        .filter(
+            Order.id == order_id,
+            Order.user_id == current_user.id
+        )
+        .first()
+    )
+
+    if not order:
+        raise HTTPException(
+            status_code=404,
+            detail="Order not found"
+        )
+
+    if order.status != "Pending":
+        raise HTTPException(
+            status_code=400,
+            detail="Only pending orders can be cancelled"
+        )
+
+    try:
+        # Restore stock
+        for item in order.items:
+            item.product.stock += item.quantity
+
+        order.status = "Cancelled"
+
+        db.commit()
+        db.refresh(order)
+
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "message": "Order cancelled successfully",
+        "order_id": order.id,
+        "status": order.status
+    }
