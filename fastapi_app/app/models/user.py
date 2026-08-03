@@ -1,5 +1,6 @@
 from app.database import Base
 from sqlalchemy import Column, Integer, String
+from sqlalchemy.orm import relationship
 
 
 class User(Base):
@@ -12,3 +13,11 @@ class User(Base):
     email = Column(String, unique=True, nullable=False)
 
     hashed_password = Column(String, nullable=False)
+
+    cart_items = relationship("CartItem", back_populates="user")
+
+    orders = relationship(
+        "Order",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )

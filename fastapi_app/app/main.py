@@ -1,8 +1,12 @@
 from app.database import Base, engine
 from app.models.cart import CartItem
+from app.models.order import Order
+from app.models.order_item import OrderItem
 from app.models.product import Product
+from app.models.user import User
 from app.routers.auth import router as auth_router
 from app.routers.cart import router as cart_router
+from app.routers.orders import router as order_router
 from app.routers.products import router as product_router
 from fastapi import FastAPI
 from scalar_fastapi import get_scalar_api_reference
@@ -13,6 +17,8 @@ app = FastAPI(
     title="E-Commerce API",
     version="1.0.0",
 )
+
+app.include_router(order_router)
 
 app.include_router(product_router)
 app.include_router(cart_router)

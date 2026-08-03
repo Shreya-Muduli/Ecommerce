@@ -13,3 +13,7 @@ class Product(Base):
     stock = Column(Integer)
     image = Column(String)
     cart_items = relationship("CartItem", back_populates="product")
+    order_items = relationship(
+        "OrderItem",
+        back_populates="product"
+    )
