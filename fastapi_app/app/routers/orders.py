@@ -6,6 +6,7 @@ from app.models.order_item import OrderItem
 from app.models.user import User
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from app.schemas.order_status import OrderStatusUpdate
 
 router = APIRouter(
     prefix="/orders",
@@ -45,6 +46,14 @@ def checkout(
                 status_code=400,
                 detail=f"{item.product.name} is out of stock"
             )
+    if item.quantity > item.product.stock:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Only {item.product.stock} unit(s) of "
+                f"{item.product.name} are available."
+            )
+        )
 
     total = sum(
         item.product.price * item.quantity
@@ -214,6 +223,50 @@ def cancel_order(
 
     return {
         "message": "Order cancelled successfully",
+        "order_id": order.id,
+        "status": order.status
+    }
+
+@router.patch("/{order_id}/status")
+def update_order_status(
+    order_id: int,
+    status_update: OrderStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    order = (
+        db.query(Order)
+        .filter(Order.id == order_id)
+        .first()
+    )
+
+    if not order:
+        raise HTTPException(
+            status_code=404,
+            detail="Order not found"
+        )
+
+    allowed_statuses = [
+        "Pending",
+        "Confirmed",
+        "Shipped",
+        "Delivered",
+        "Cancelled"
+    ]
+
+    if status_update.status not in allowed_statuses:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid order status"
+        )
+
+    order.status = status_update.status
+
+    db.commit()
+    db.refresh(order)
+
+    return {
+        "message": "Order status updated successfully",
         "order_id": order.id,
         "status": order.status
     }

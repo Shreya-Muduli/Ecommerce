@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Order Confirmation</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>
+
+✅ Order Placed Successfully
+
+</h1>
+
+<h2 id="orderId"></h2>
+
+<a href="index.html">
+
+<button>
+
+Continue Shopping
+
+</button>
+
+</a>
+
+</div>
+
+<script>
+
+const id = localStorage.getItem("order_id");
+
+document.getElementById("orderId").innerHTML =
+"Order ID : " + id;
+
+</script>
+
+</body>
+
+</html>

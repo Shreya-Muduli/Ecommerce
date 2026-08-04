@@ -16,6 +16,7 @@ class ProductCreate(ProductBase):
 
 class Product(ProductBase):
     id: int
+    average_rating: float = 0
 
     class Config:
         from_attributes = True

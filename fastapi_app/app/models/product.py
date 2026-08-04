@@ -37,3 +37,13 @@ class Product(Base):
         back_populates="product",
         cascade="all, delete-orphan"
     )
+    reviews = relationship(
+        "Review",
+        back_populates="product",
+        cascade="all, delete-orphan"
+    )
+    wishlist_items = relationship(
+        "Wishlist",
+        back_populates="product",
+        cascade="all, delete-orphan"
+    )
