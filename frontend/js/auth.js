@@ -1,148 +1,176 @@
+// ==========================
 // Register
+// ==========================
 
 const registerForm = document.getElementById("registerForm");
 
-if(registerForm){
+if (registerForm) {
 
-registerForm.addEventListener("submit",async(e)=>{
+    registerForm.addEventListener("submit", async (e) => {
 
-e.preventDefault();
+        e.preventDefault();
 
-const username=document.getElementById("username").value;
+        const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
 
-const email=document.getElementById("email").value;
+        if (username === "" || email === "" || password === "") {
+            alert("All fields are required.");
+            return;
+        }
 
-const password=document.getElementById("password").value;
+        const button = registerForm.querySelector("button");
+        button.disabled = true;
+        button.innerHTML = "Loading...";
 
-const response=await fetch(`${API_URL}/auth/register`,{
+        try {
 
-method:"POST",
+            const response = await fetch(`${API_URL}/auth/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username,
+                    email,
+                    password
+                })
+            });
 
-headers:{
-"Content-Type":"application/json"
-},
+            const data = await response.json();
 
-body:JSON.stringify({
+            if (response.ok) {
 
-username,
-email,
-password
+                alert("Registration Successful");
+                window.location.href = "login.html";
 
-})
+            } else {
 
-});
+                alert(data.detail || "Registration Failed");
 
-if(response.ok){
+            }
 
-alert("Registration Successful");
+        } catch (error) {
 
-window.location.href="login.html";
+            alert("Unable to connect to server.");
+            console.log(error);
 
-}else{
+        } finally {
 
-alert("Registration Failed");
+            button.disabled = false;
+            button.innerHTML = "Register";
+
+        }
+
+    });
 
 }
 
-});
 
-}
-
+// ==========================
 // Login
+// ==========================
 
-const loginForm=document.getElementById("loginForm");
+const loginForm = document.getElementById("loginForm");
 
-if(loginForm){
+if (loginForm) {
 
-loginForm.addEventListener("submit",async(e)=>{
+    loginForm.addEventListener("submit", async (e) => {
 
-e.preventDefault();
+        e.preventDefault();
 
-const email=document.getElementById("loginEmail").value;
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value.trim();
 
-const password=document.getElementById("loginPassword").value;
+        if (email === "" || password === "") {
+            alert("All fields are required.");
+            return;
+        }
 
-const response=await fetch(`${API_URL}/auth/login`,{
+        const button = loginForm.querySelector("button");
+        button.disabled = true;
+        button.innerHTML = "Loading...";
 
-method:"POST",
+        try {
 
-headers:{
-"Content-Type":"application/json"
-},
+            const response = await fetch(`${API_URL}/auth/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            });
 
-body:JSON.stringify({
+            const data = await response.json();
 
-email,
-password
+            if (response.ok) {
 
-})
+                localStorage.setItem("token", data.access_token);
 
-});
+                alert("Login Successful");
 
-const data=await response.json();
+                window.location.href = "index.html";
 
-if(response.ok){
+            } else {
 
-localStorage.setItem("token",data.access_token);
+                alert(data.detail || "Invalid Email or Password");
 
-alert("Login Successful");
+            }
 
-window.location.href="index.html";
+        } catch (error) {
 
-}else{
+            alert("Unable to connect to server.");
+            console.log(error);
 
-alert(data.detail);
+        } finally {
+
+            button.disabled = false;
+            button.innerHTML = "Login";
+
+        }
+
+    });
 
 }
 
-});
 
-}
-
+// ==========================
 // Logout
+// ==========================
 
-function logout(){
+function logout() {
 
-localStorage.removeItem("token");
+    localStorage.removeItem("token");
 
-window.location.href="login.html";
-
-}
-
-const token=localStorage.getItem("token");
-
-if(token){
-
-const login=document.getElementById("loginLink");
-
-const logout=document.getElementById("logoutLink");
-
-if(login) login.style.display="none";
-
-if(logout) logout.style.display="block";
+    window.location.href = "login.html";
 
 }
 
-const token=localStorage.getItem("token");
 
-const login=document.getElementById("loginLink");
+// ==========================
+// Navbar Login/Logout Toggle
+// ==========================
 
-const logoutBtn=document.getElementById("logoutLink");
+const token = localStorage.getItem("token");
 
-if(login && logoutBtn){
+const loginLink = document.getElementById("loginLink");
+const logoutLink = document.getElementById("logoutLink");
 
-if(token){
+if (loginLink && logoutLink) {
 
-login.style.display="none";
+    if (token) {
 
-logoutBtn.style.display="block";
+        loginLink.style.display = "none";
+        logoutLink.style.display = "block";
 
-}else{
+    } else {
 
-login.style.display="block";
+        loginLink.style.display = "block";
+        logoutLink.style.display = "none";
 
-logoutBtn.style.display="none";
-
-}
+    }
 
 }

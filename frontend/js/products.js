@@ -1,3 +1,5 @@
+<script src="js/protect.js"></script>
+
 async function loadProducts(){
 
     try{

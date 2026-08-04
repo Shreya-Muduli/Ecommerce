@@ -162,3 +162,85 @@ margin-bottom:20px;
 margin-top:20px;
 
 }
+
+@media(max-width:768px){
+
+nav{
+
+flex-direction:column;
+
+}
+
+nav ul{
+
+flex-direction:column;
+
+margin-top:10px;
+
+}
+
+nav li{
+
+margin:10px 0;
+
+}
+
+.product-grid{
+
+grid-template-columns:1fr;
+
+}
+
+form{
+
+width:90%;
+
+}
+
+.card{
+
+width:100%;
+
+}
+
+}
+
+button{
+
+padding:12px 20px;
+
+border-radius:8px;
+
+font-size:16px;
+
+transition:.3s;
+
+}
+
+button:hover{
+
+transform:scale(1.05);
+
+}
+
+button:disabled{
+
+background:gray;
+
+cursor:not-allowed;
+
+}
+
+input{
+
+padding:12px;
+
+margin:10px 0;
+
+border-radius:5px;
+
+border:1px solid #ccc;
+
+font-size:16px;
+
+}

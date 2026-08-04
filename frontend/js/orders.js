@@ -1,3 +1,5 @@
+<script src="js/protect.js"></script>
+
 const token = localStorage.getItem("token");
 
 async function loadOrders(){

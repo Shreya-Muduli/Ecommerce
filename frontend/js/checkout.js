@@ -2,25 +2,37 @@ const token = localStorage.getItem("token");
 
 loadTotal();
 
-async function loadTotal(){
+async function loadTotal() {
 
-const response = await fetch(`${API_URL}/cart`,{
+    try {
 
-headers:{
+        const response = await fetch(`${API_URL}/cart`, {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
 
-Authorization:"Bearer "+token
+        const data = await response.json();
+
+        if (response.ok) {
+
+            document.getElementById("totalAmount").innerHTML =
+                "Total : ₹" + data.total;
+
+        } else {
+
+            alert(data.detail || "Unable to load cart.");
+
+        }
+
+    } catch (error) {
+
+        alert("Unable to connect to server.");
+        console.log(error);
+
+    }
 
 }
-
-});
-
-const data = await response.json();
-
-document.getElementById("totalAmount").innerHTML =
-"Total : ₹"+data.total;
-
-}
-
 
 const form = document.getElementById("checkoutForm");
 
@@ -28,53 +40,84 @@ form.addEventListener("submit", async (e) => {
 
     e.preventDefault();
 
-    // Save shipping information FIRST
-    const shipping = {
+    const fullname = document.getElementById("fullname").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const city = document.getElementById("city").value.trim();
+    const state = document.getElementById("state").value.trim();
+    const pincode = document.getElementById("pincode").value.trim();
 
-        fullname: document.getElementById("fullname").value,
+    if (
+        fullname === "" ||
+        phone === "" ||
+        address === "" ||
+        city === "" ||
+        state === "" ||
+        pincode === ""
+    ) {
 
-        phone: document.getElementById("phone").value,
+        alert("All fields are required.");
+        return;
 
-        address: document.getElementById("address").value,
+    }
 
-        city: document.getElementById("city").value,
+    const button = form.querySelector("button");
+    button.disabled = true;
+    button.innerHTML = "Loading...";
 
-        state: document.getElementById("state").value,
+    try {
 
-        pincode: document.getElementById("pincode").value
-
-    };
-
-    localStorage.setItem(
-        "shipping",
-        JSON.stringify(shipping)
-    );
-
-    // THEN call the backend
-    const response = await fetch(
-        `${API_URL}/orders/checkout`,
-        {
-            method: "POST",
-            headers: {
-                Authorization: "Bearer " + token
-            }
-        }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
+        const shipping = {
+            fullname,
+            phone,
+            address,
+            city,
+            state,
+            pincode
+        };
 
         localStorage.setItem(
-            "order_id",
-            data.order_id
+            "shipping",
+            JSON.stringify(shipping)
         );
 
-        window.location.href = "order-confirmation.html";
+        const response = await fetch(
+            `${API_URL}/orders/checkout`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: "Bearer " + token
+                }
+            }
+        );
 
-    } else {
+        const data = await response.json();
 
-        alert(data.detail);
+        if (response.ok) {
+
+            localStorage.setItem(
+                "order_id",
+                data.order_id
+            );
+
+            window.location.href =
+                "order-confirmation.html";
+
+        } else {
+
+            alert(data.detail || "Checkout failed.");
+
+        }
+
+    } catch (error) {
+
+        alert("Unable to connect to server.");
+        console.log(error);
+
+    } finally {
+
+        button.disabled = false;
+        button.innerHTML = "Place Order";
 
     }
 
