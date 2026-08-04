@@ -1,5 +1,5 @@
 from app.database import Base
-from sqlalchemy import Column, Float, Integer, String
+from sqlalchemy import Column, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
 
@@ -12,8 +12,28 @@ class Product(Base):
     price = Column(Float)
     stock = Column(Integer)
     image = Column(String)
-    cart_items = relationship("CartItem", back_populates="product")
+
+    category_id = Column(
+        Integer,
+        ForeignKey("categories.id")
+    )
+
+    category = relationship(
+        "Category",
+        back_populates="products"
+    )
+
+    cart_items = relationship(
+        "CartItem",
+        back_populates="product"
+    )
+
     order_items = relationship(
         "OrderItem",
         back_populates="product"
+    )
+    images = relationship(
+        "ProductImage",
+        back_populates="product",
+        cascade="all, delete-orphan"
     )

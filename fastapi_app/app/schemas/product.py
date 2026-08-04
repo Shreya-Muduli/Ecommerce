@@ -7,6 +7,7 @@ class ProductBase(BaseModel):
     price: float
     stock: int
     image: str
+    category_id: int | None = None
 
 
 class ProductCreate(ProductBase):
