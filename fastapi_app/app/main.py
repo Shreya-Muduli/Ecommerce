@@ -1,3 +1,5 @@
+import os
+
 from app.database import Base, engine
 
 # from app.models.cart import CartItem
@@ -27,6 +29,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
+os.makedirs("uploads", exist_ok=True)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
