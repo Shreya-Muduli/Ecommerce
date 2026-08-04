@@ -18,6 +18,18 @@ async function loadCart(){
 
     cart.innerHTML="";
 
+    if(data.items.length==0){
+
+        cart.innerHTML=
+
+        "<h2>Your Cart is Empty</h2>";
+
+        document.getElementById("total").innerHTML="";
+
+        return;
+
+        }
+
     data.items.forEach(item=>{
 
         cart.innerHTML += `

@@ -122,3 +122,27 @@ if(login) login.style.display="none";
 if(logout) logout.style.display="block";
 
 }
+
+const token=localStorage.getItem("token");
+
+const login=document.getElementById("loginLink");
+
+const logoutBtn=document.getElementById("logoutLink");
+
+if(login && logoutBtn){
+
+if(token){
+
+login.style.display="none";
+
+logoutBtn.style.display="block";
+
+}else{
+
+login.style.display="block";
+
+logoutBtn.style.display="none";
+
+}
+
+}

@@ -16,8 +16,13 @@ async function loadProducts(){
 
             <div class="card">
 
-                <img src="https://via.placeholder.com/250x200"
-                alt="${product.name}">
+                <img
+
+                    src="${product.image ||
+
+                    'https://via.placeholder.com/250'}"
+
+                    alt="${product.name}">
 
                 <h3>${product.name}</h3>
 

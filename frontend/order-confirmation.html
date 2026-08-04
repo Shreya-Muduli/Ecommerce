@@ -11,13 +11,33 @@
 
 <body>
 
+<nav>
+
+<h1>E-Commerce</h1>
+
+<ul>
+
+<li><a href="index.html">Home</a></li>
+
+<li><a href="cart.html">Cart</a></li>
+
+<li><a href="order-history.html">Orders</a></li>
+
+<li id="loginLink">
+<a href="login.html">Login</a>
+</li>
+
+<li id="logoutLink">
+<a href="#" onclick="logout()">Logout</a>
+</li>
+
+</ul>
+
+</nav>
+
 <div class="card">
 
-<h1>
-
-✅ Order Placed Successfully
-
-</h1>
+<h1>✅ Order Placed Successfully</h1>
 
 <h2 id="orderId"></h2>
 
@@ -32,6 +52,9 @@ Continue Shopping
 </a>
 
 </div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
 
 <script>
 
