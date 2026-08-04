@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from jose import JWTError, jwt
 
-SECRET_KEY = "your-secret-key-change-this"
+SECRET_KEY = "9d8b8d9ef06f0af1b8a85b65b0c6e1c8c3f44d0f8c6a31f7b2d3e4f5a6b7c8d9"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
