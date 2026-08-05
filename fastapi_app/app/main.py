@@ -32,7 +32,7 @@ app = FastAPI(
 os.makedirs("uploads", exist_ok=True)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["https://spiffy-maamoul-aec355.netlify.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
